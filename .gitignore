@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pth
+smolvlm-256m-chartqa-sft/
+smolvlm_256m_test_output/
+test_results.json
+summary.txt

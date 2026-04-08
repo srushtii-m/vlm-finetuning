@@ -47,7 +47,7 @@ try:
     from trl import SFTConfig, SFTTrainer
     TRL_AVAILABLE = True
 except ImportError:
-    print("❌ TRL not available - install with: pip install trl")
+    print("TRL not available - install with: pip install trl")
     TRL_AVAILABLE = False
 
 
@@ -219,7 +219,7 @@ def main():
         init_lora_weights="gaussian",
     )
 
-    print(f"🎯 LoRA Configuration:")
+    print(f" LoRA Configuration:")
     print(f"   • Rank (r): {args.lora_r}")
     print(f"   • Alpha: {args.lora_alpha}")
     print(f"   • Dropout: {args.lora_dropout}")
@@ -240,38 +240,38 @@ def main():
         TRAINING_KW['bf16'] = True
         TRAINING_KW['fp16'] = False
         compute_dtype = torch.bfloat16
-        print(f"🔧 Mixed precision set to BF16 (optimal for performance)")
+        print(f" Mixed precision set to BF16 (optimal for performance)")
     elif args.mixed_precision == 'fp16':
         TRAINING_KW['bf16'] = False
         TRAINING_KW['fp16'] = True
         compute_dtype = torch.float16
-        print(f"🔧 Mixed precision set to FP16")
+        print(f" Mixed precision set to FP16")
     else:
         TRAINING_KW['bf16'] = False
         TRAINING_KW['fp16'] = False
         compute_dtype = torch.float32
-        print(f"🔧 Mixed precision disabled (FP32)")
+        print(f" Mixed precision disabled (FP32)")
         # Adjust batch size for FP32 (uses more memory)
         if args.batch_size > 8:
             args.batch_size = max(8, args.batch_size // 2)
             TRAINING_KW['per_device_train_batch_size'] = args.batch_size
             TRAINING_KW['per_device_eval_batch_size'] = args.batch_size
-            print(f"⚠️  Reduced batch size to {args.batch_size} for FP32 compatibility")
+            print(f"  Reduced batch size to {args.batch_size} for FP32 compatibility")
 
     # Add memory limit check for high-performance monitoring (targeting 12GB+ usage)
     if torch.cuda.is_available() and args.memory_limit > 0:
         # Validate memory limit doesn't exceed GPU capacity
         if args.memory_limit > 16.0:
-            print(f"⚠️  Memory limit {args.memory_limit}GB exceeds typical 16GB GPU capacity, reducing to 15.5GB")
+            print(f"  Memory limit {args.memory_limit}GB exceeds typical 16GB GPU capacity, reducing to 15.5GB")
             args.memory_limit = 15.5
 
         # Set memory allocation to maximize GPU usage for 16GB GPU
         memory_mb = int(args.memory_limit * 1024)
         os.environ['PYTORCH_CUDA_ALLOC_CONF'] = f'max_split_size_mb: {memory_mb},expandable_segments:True'
-        print(f"🎯 Targeting {args.memory_limit}GB GPU memory usage ({args.memory_limit * 100 / 16:.1f}% of 16GB)")
-        print(f"🔧 Memory allocation: {memory_mb}MB max split size")
+        print(f" Targeting {args.memory_limit}GB GPU memory usage ({args.memory_limit * 100 / 16:.1f}% of 16GB)")
+        print(f" Memory allocation: {memory_mb}MB max split size")
 
-    print(f"🚀 High-Performance Training Configuration:")
+    print(f" High-Performance Training Configuration:")
     print(f"   • Batch Size: {args.batch_size}")
     print(f"   • Learning Rate: {args.learning_rate}")
     print(f"   • Epochs: {args.epochs}")
@@ -346,7 +346,7 @@ def main():
 
     # Use the compute_dtype set by mixed precision arguments, with hardware validation
     if not bf16_supported() and compute_dtype == torch.bfloat16:
-        print(f"⚠️  BF16 not supported by hardware, falling back to FP16")
+        print(f"  BF16 not supported by hardware, falling back to FP16")
         compute_dtype = torch.float16
         # Update TRAINING_KW accordingly
         TRAINING_KW['bf16'] = False
@@ -419,7 +419,7 @@ def main():
 
     )
 
-    print("🚀 Starting HIGH-PERFORMANCE SmolVLM-256M training with lazy loading...")
+    print(" Starting SmolVLM-256M training with lazy loading...")
     print(f"Expected time: ~15-25 minutes on laptop (with {args.epochs} epochs)")
     print(f"Expected memory: {args.memory_limit}GB VRAM usage (optimized for 16GB GPU)")
     print("Lazy loading: Active - data processed on-demand")
@@ -428,7 +428,7 @@ def main():
 
     try:
         trainer.train()
-        print("✅ Training completed successfully!")
+        print(" Training completed successfully!")
     except KeyboardInterrupt:
         print("[WARN] Training interrupted by user.")
     except Exception as e:
@@ -436,11 +436,11 @@ def main():
         # Try to save partial model if possible
         try:
             trainer.save_model(OUTPUT_DIR + "_partial")
-            print(f"💾 Partial model saved to {OUTPUT_DIR}_partial")
+            print(f" Partial model saved to {OUTPUT_DIR}_partial")
         except:
-            print("❌ Could not save partial model")
+            print(" Could not save partial model")
 
-    print(f"💾 Saving final model to {OUTPUT_DIR} …")
+    print(f" Saving final model to {OUTPUT_DIR} …")
     trainer.save_model(OUTPUT_DIR)
 
     if PUSH_TO_HUB:

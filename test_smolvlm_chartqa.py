@@ -84,9 +84,9 @@ def main():
         # Tokenizer is often available alongside the processor for decoding
         tokenizer = AutoTokenizer.from_pretrained(model_id)
         use_processor = True
-        print("✅ Successfully loaded multimodal processor and tokenizer")
+        print(" Successfully loaded multimodal processor and tokenizer")
     except Exception as e:
-        print(f"⚠️  AutoProcessor load failed: {e}")
+        print(f"  AutoProcessor load failed: {e}")
         print("   Attempting to use AutoTokenizer only (text-only).")
         processor = None
         tokenizer = AutoTokenizer.from_pretrained(model_id)
@@ -96,7 +96,7 @@ def main():
     print(f"Loading base model: {model_id}")
     model = Idefics3ForConditionalGeneration.from_pretrained(model_id)
     model = model.to(device)
-    print("✅ Base model loaded successfully")
+    print(" Base model loaded successfully")
 
     # Load and apply LoRA adapter
     print(f"Loading LoRA adapter from: {adapter_dir}")
@@ -105,36 +105,36 @@ def main():
             # Check adapter config first
             adapter_config_path = os.path.join(adapter_dir, "adapter_config.json")
             if os.path.exists(adapter_config_path):
-                print("📄 Found adapter config, loading adapter...")
+                print(" Found adapter config, loading adapter...")
                 model = PeftModel.from_pretrained(model, adapter_dir)
 
                 # For inference, merge the adapter weights to avoid issues
-                print("🔄 Merging LoRA adapter weights for inference...")
+                print(" Merging LoRA adapter weights for inference...")
                 model = model.merge_and_unload()
-                print("✅ LoRA adapter merged successfully")
+                print(" LoRA adapter merged successfully")
 
                 # Test if adapter was applied
                 total_params = sum(p.numel() for p in model.parameters())
-                print(f"📊 Model parameters: {total_params:,} total")
+                print(f" Model parameters: {total_params:,} total")
             else:
-                print("❌ No adapter_config.json found in adapter directory")
+                print(" No adapter_config.json found in adapter directory")
 
         except Exception as e:
-            print(f"❌ Error loading LoRA adapter: {e}")
+            print(f" Error loading LoRA adapter: {e}")
             print("   Using base model without fine-tuning")
     else:
-        print(f"⚠️  LoRA adapter directory not found: {adapter_dir}")
+        print(f"  LoRA adapter directory not found: {adapter_dir}")
         print("   Using base model without fine-tuning")
 
     # Load validation subset from ChartQA
     print(f"Loading ChartQA dataset (split: {SAMPLE_SPLIT})...")
     ds = load_dataset("HuggingFaceM4/ChartQA", split=SAMPLE_SPLIT)
-    print(f"✅ Dataset loaded: {len(ds)} samples available")
+    print(f" Dataset loaded: {len(ds)} samples available")
 
     results = []
     processed_count = 0
 
-    print(f"\n🚀 Starting to process {num_samples} samples...")
+    print(f"\n Starting to process {num_samples} samples...")
     print("=" * 60)
 
     for idx, sample in enumerate(ds):
@@ -145,7 +145,7 @@ def main():
         prompt = sample.get("query", "")
         ground_truth = sample.get("label", "")
 
-        print(f"\n📊 Processing Sample {processed_count + 1}/{num_samples} (Dataset index: {idx})")
+        print(f"\n Processing Sample {processed_count + 1}/{num_samples} (Dataset index: {idx})")
         print("-" * 50)
 
         # Load and save image locally
@@ -153,12 +153,12 @@ def main():
         if hasattr(image_src, 'mode') and hasattr(image_src, 'size'):
             # It's already a PIL Image object
             image = image_src
-            print("✅ Image is already loaded as PIL Image object")
+            print(" Image is already loaded as PIL Image object")
         else:
             # Try to load as URL or file path
             image = load_image(image_src)
             if image is None:
-                print(f"❌ Could not load image: {image_src}")
+                print(f" Could not load image: {image_src}")
                 continue
 
         # Save image locally
@@ -166,9 +166,9 @@ def main():
         image_path = os.path.join(images_dir, image_filename)
         try:
             image.save(image_path)
-            print(f"✅ Image saved: {image_path}")
+            print(f" Image saved: {image_path}")
         except Exception as e:
-            print(f"⚠️  Could not save image: {e}")
+            print(f"  Could not save image: {e}")
             image_path = image_src  # Use original URL if save fails
 
         # Process with model
@@ -179,7 +179,7 @@ def main():
                 try:
                     inputs = processor(text=prompt, images=image, return_tensors="pt")
                 except Exception as e:
-                    print(f"⚠️  Direct processor failed: {e}")
+                    print(f"  Direct processor failed: {e}")
                     print("   Falling back to chat template approach...")
                     messages = [
                         {
@@ -199,7 +199,7 @@ def main():
 
             # Debug: show input shapes for first few samples
             if processed_count < 2:
-                print(f"🔧 Input shapes: {[(k, v.shape if hasattr(v, 'shape') else type(v)) for k, v in inputs.items()]}")
+                print(f" Input shapes: {[(k, v.shape if hasattr(v, 'shape') else type(v)) for k, v in inputs.items()]}")
 
             with torch.no_grad():
                 outputs = model.generate(
@@ -219,7 +219,7 @@ def main():
 
                 # Debug: print raw response for first few samples
                 if processed_count < 2:
-                    print(f"🔍 Raw model output: '{full_response}'")
+                    print(f" Raw model output: '{full_response}'")
 
                 # Extract just the assistant's answer (remove the conversation format)
                 if "Assistant:" in full_response:
@@ -247,10 +247,10 @@ def main():
                 # Fallback: raw generation output
                 answer = str(outputs[0])
 
-            print(f"❓ Question: {prompt}")
-            print(f"🎯 Ground Truth: {ground_truth}")
-            print(f"🤖 Model Answer: {answer}")
-            print(f"🖼️  Image: {image_path}")
+            print(f" Question: {prompt}")
+            print(f" Ground Truth: {ground_truth}")
+            print(f" Model Answer: {answer}")
+            print(f"  Image: {image_path}")
 
             results.append({
                 "sample_id": processed_count,
@@ -266,7 +266,7 @@ def main():
             processed_count += 1
 
         except Exception as e:
-            print(f"❌ Error processing sample: {e}")
+            print(f" Error processing sample: {e}")
             results.append({
                 "sample_id": processed_count,
                 "dataset_index": idx,
@@ -304,12 +304,12 @@ def main():
             f.write(f"Status: {result['processing_status']}\n\n")
 
     print("\n" + "=" * 60)
-    print("🎉 TESTING COMPLETE!")
-    print(f"📁 Results saved to: {OUTPUT_DIR}")
-    print(f"📊 Processed {len(results)} samples")
-    print(f"🖼️  Images saved to: {images_dir}")
-    print(f"📋 Detailed results: {results_path}")
-    print(f"📝 Summary: {summary_path}")
+    print(" TESTING COMPLETE!")
+    print(f" Results saved to: {OUTPUT_DIR}")
+    print(f" Processed {len(results)} samples")
+    print(f"  Images saved to: {images_dir}")
+    print(f" Detailed results: {results_path}")
+    print(f" Summary: {summary_path}")
     print("=" * 60)
 
 if __name__ == "__main__":
